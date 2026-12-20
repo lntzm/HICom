@@ -132,6 +132,11 @@ def collate_fn(batch):
     return vid, sub, rcs
 
 
+def iter_video_samples(batches):
+    for videos, subtitles, records in batches:
+        yield from zip(videos, subtitles, records)
+
+
 def load_parquet(parquet_file):
     table = pq.read_table(parquet_file)
 
@@ -247,10 +252,7 @@ def run_inference(args):
     val_loader = build_videomme_eval(args, processor['video'])
 
     # Iterate over each sample in the ground truth file
-    for i, (videos, subtitles, records) in enumerate(tqdm(val_loader)):
-        video_tensor  = videos[0]
-        subtitle = subtitles[0]
-        record = records[0]
+    for video_tensor, subtitle, record in iter_video_samples(tqdm(val_loader)):
 
         new_record = copy.deepcopy(record)
         new_record_sub = copy.deepcopy(record)
